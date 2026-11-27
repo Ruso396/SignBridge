@@ -1,56 +1,293 @@
-# Welcome to your Expo app 👋
+# SIGN BRIDGE
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+SIGN BRIDGE is an Expo/React Native prototype that turns spoken or typed English/Tamil into a
+sequence of Indian Sign Language (ISL) vocabulary signs, then performs that sequence on a visible
+2D animated avatar.
 
-## Get started
+It runs on Android, iOS, and the web, uses no paid APIs, needs no account or backend, and keeps
+translation history on the device.
 
-1. Install dependencies
+> **Important:** This is a prototype, not a certified ISL translator. The 32 signs in this build
+> are original procedural animations authored for SIGN BRIDGE and have **not** been reviewed or
+> certified by a Deaf ISL expert. A convincing movement is not the same as a linguistically correct
+> sign. The app says this prominently in the UI and in the Info tab.
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## What works
 
-   ```bash
-   npx expo start
-   ```
+- **Real device speech recognition** through `expo-speech-recognition`:
+  - Android `SpeechRecognizer`
+  - iOS `SFSpeechRecognizer`
+  - Browser Web Speech API on web (when the browser supports it)
+- **English (India) and Tamil (India)** input selection (`en-IN`, `ta-IN`), subject to the device
+  speech provider actually supporting the language.
+- **Optional on-device-only recognition**, plus an Android trigger to download an offline language
+  model. If the device cannot do on-device recognition, the app says so instead of pretending.
+- **Phrase-first translation** with a small English/Tamil vocabulary and phrase table. It prefers
+  longer phrase matches (`"how are you"` → `HOW + YOU`) before falling back to individual words.
+- **Clear unsupported-word handling.** Unknown words become an `UNSUPPORTED` token with a neutral
+  pause and an explicit “animation unavailable” message. No sign is invented for them.
+- **Manual text input** that works independently of the microphone.
+- **Playback controls:** play, pause, resume, replay, stop, progress, and tap a sign to seek to it.
+- **Local translation history** in SQLite on native and `localStorage` on web. No login, no cloud.
+- **An Info screen** documenting vocabulary, provenance, speech/offline limits, cost, and next
+  steps.
 
-In the output, you'll find options to open the app in a
+---
+a
+## Requirements
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Node.js 20+ and npm
+- Expo SDK 58 (this project uses Expo `~58.0.26`, React Native `0.88.1`, React `19.3.0`)
+- For native speech recognition: a **development build**, not Expo Go. Expo Go does not include the
+  `expo-speech-recognition` native module.
+- Android Studio / Android SDK for a local Android build, or Xcode on macOS for iOS, or EAS Build.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+npm install
+
+# Generate expo-env.d.ts once (it is gitignored) before running tsc in a fresh clone.
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Then choose a target:
 
-### Other setup steps
+```bash
+# Development build with the native speech module
+npx expo run:android
+npx expo run:ios          # macOS only
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+# Web (manual text/avatar/history; speech depends on the browser)
+npx expo start --web
+```
 
-## Learn more
+With EAS:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx eas-cli@latest build --profile development --platform android
+npx eas-cli@latest build --profile development --platform ios
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The first native build installs the app and the speech-recognition module. After that, `npx expo
+start --dev-client` can connect to it.
 
-## Join the community
+### Permissions
 
-Join our community of developers creating universal apps.
+- Android: `RECORD_AUDIO`, plus recognition-service queries for Google speech providers.
+- iOS: microphone and speech-recognition usage descriptions, configured through the
+  `expo-speech-recognition` config plugin in `app.json`.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+These are generated by Continuous Native Generation (CNG). Do not edit `android/` or `ios/` by
+hand; configure `app.json` and run `npx expo prebuild`.
+
+---
+
+## How it works
+
+### 1. Speech input
+
+`src/hooks/useSpeechRecognition.ts` manages the recognition state machine. `src/services/
+speechRecognitionService.ts` wraps the native module, permissions, engine/locale checks, error
+mapping, and the Android offline-model trigger.
+
+Final recognized text is translated automatically. Interim results are shown while speaking.
+Manual typing and the example chips never require the microphone.
+
+### 2. Translation
+
+`src/services/signTranslationService.ts`:
+
+1. Normalizes text (Unicode-aware, preserves Tamil combining marks).
+2. Tokenizes.
+3. Tries the longest phrase match from `PHRASE_DICTIONARY`.
+4. Falls back to word aliases in `SIGN_DICTIONARY`.
+5. Emits an unsupported token for anything else.
+
+This is a **phrase-first lookup**, not an ISL grammar engine. It deliberately does not reorder
+English into ISL grammar or claim grammatical correctness.
+
+### 3. Avatar animation
+
+`src/components/sign-avatar.tsx` draws an original 2D SVG character. `src/services/
+avatarPoseService.ts` provides the rest pose, interpolation, and two-bone inverse kinematics.
+`src/data/signAnimationMap.ts` contains 30 unique authored keyframe clips used by 32 vocabulary
+entries (HELLO/HI and I/ME intentionally share clips).
+
+`src/services/animationPlayerService.ts` builds a timeline with one segment per token, gives
+unsupported tokens a 1200 ms neutral pause, and samples the pose for any position. `src/hooks/
+useSignAnimationPlayer.ts` drives playback with `requestAnimationFrame` and exposes
+play/pause/resume/replay/stop/seek.
+
+Every clip is marked `prototype-unverified` in the data and the UI.
+
+### 4. History
+
+`src/services/historyService.ts` uses `expo-sqlite` on native and a `localStorage` fallback on web.
+History is capped at 100 rows and the UI shows the most recent 15. No audio is stored.
+
+---
+
+## Supported vocabulary (32 entries, 30 unique animations)
+
+| Category | Signs |
+| --- | --- |
+| Greetings | HELLO, HI |
+| Courtesy | THANK YOU, PLEASE, SORRY |
+| Responses | GOOD, BAD, YES, NO, FINE |
+| Questions | HOW, WHAT, WHERE |
+| People | YOU, I, ME, MY, NAME, DOCTOR, FRIEND, FAMILY |
+| Places | HOME, HOSPITAL |
+| Needs | HELP, WATER, FOOD |
+| Actions | STOP, COME, GO |
+| Emotions | HAPPY, SAD, LOVE |
+
+Each entry includes English and Tamil aliases. The phrase table also covers common courtesy,
+introduction, feeling, request, place, and need phrases in both languages.
+
+### Signs needing assets or review
+
+- **All 32 entries need review by Deaf ISL experts and native signers.** None are certified.
+- No third-party ISL animation clips or datasets are bundled.
+- The current clips are original procedural prototypes, not motion-capture or professionally
+  animated ISL.
+- Unsupported words have no sign and are shown as unsupported rather than fingerspelled or invented.
+
+---
+
+## Limitations and honest scope
+
+- Not a complete ISL grammar translator. It maps a small vocabulary and a small phrase table.
+- Not a certified ISL learning or interpretation tool.
+- Tamil recognition depends on the device speech provider. The app does not fabricate results.
+- Online speech recognition may send audio to the device’s speech provider. Offline-only mode
+  requires a compatible device and, on Android, an installed language model.
+- No continuous sign-to-text, no camera sign recognition, no 3D avatar, and no fingerspelling yet.
+- Web speech recognition depends on the browser (for example, Chromium’s Web Speech API). Manual
+  text and the avatar work without it.
+
+---
+
+## Cost and privacy
+
+- **API cost: zero.** No paid API keys, subscriptions, login, Firebase auth, or required cloud
+  backend.
+- Speech recognition is performed by the device/browser speech provider. The app does not store
+  audio recordings.
+- Translation history stays in local SQLite or browser storage.
+- The Info tab links to reference material (ISLRTC, MediaPipe, Blender, Three.js, sherpa-onnx,
+  whisper.cpp, WLASL) as research references only. None of that content is bundled or used in v1.
+
+---
+
+## Project structure
+
+```text
+src/
+  app/                 Expo Router routes and tab layout
+    _layout.tsx
+    index.tsx          Home route
+    explore.tsx        Info route (filename kept from the template)
+  screens/
+    HomeScreen.tsx     Main orchestration
+    InfoScreen.tsx     About, vocabulary, provenance, limitations
+  components/
+    speech-input-panel.tsx
+    microphone-button.tsx
+    language-selector.tsx
+    recognized-text-card.tsx
+    translation-support-card.tsx
+    avatar-stage.tsx
+    sign-avatar.tsx
+    sign-sequence-view.tsx
+    animation-controls.tsx
+    history-panel.tsx
+    app-icon.tsx
+    app-tabs.tsx / app-tabs.web.tsx
+  hooks/
+    useSpeechRecognition.ts
+    useSignAnimationPlayer.ts
+    use-theme.ts
+    use-color-scheme.ts / use-color-scheme.web.ts
+  services/
+    speechRecognitionService.ts
+    signTranslationService.ts
+    animationPlayerService.ts
+    avatarPoseService.ts
+    historyService.ts
+  data/
+    signDictionary.ts
+    signAnimationMap.ts
+    signAssets.ts
+  types/
+    sign.ts
+    speech.ts
+  utils/
+    textNormalization.ts
+    sentenceProcessing.ts
+scripts/
+  verify-engine.ts     Runtime checks for translation, animation, and timeline
+metro.config.js        WASM asset support for expo-sqlite on web
+app.json               Expo config, speech plugin, Android/iOS identifiers
+```
+
+---
+
+## Verification performed
+
+These are real results from this working tree, not claims about device tests that were not run.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | Passes (after generating `expo-env.d.ts`) |
+| `npx eslint .` | Passes with no errors or warnings |
+| `npx expo-doctor` | 20/20 checks passed |
+| `npx expo export --platform android` | Bundled successfully (1803 modules, 4.3 MB Hermes bundle) |
+| `npx expo prebuild --platform android --no-install` | Succeeded; generated manifest contains `RECORD_AUDIO` and speech-service queries |
+| `npx --yes tsx scripts/verify-engine.ts` | 27/27 checks passed |
+| Web runtime (Chromium) | Manual text `"Hi, how are you?"` produced `HI → HOW → YOU`; history saved; pause/resume/replay/stop and token seeking worked; no console errors |
+
+The engine script checks phrase matching, Tamil phrases, unsupported-word handling, every vocabulary
+animation, timeline boundaries, unsupported pauses, pose sampling, determinism, and empty timelines.
+
+**Not tested here:** live microphone recognition on a physical Android/iOS device, Tamil speech
+recognition on a real provider, a full Android Gradle build, and iOS builds. Those require an
+Android SDK/device or macOS. The code paths are implemented, but they have not been validated on
+this machine.
+
+> Note: `npx expo lint` in this environment reports an Expo CLI version-check error even though
+> ESLint 9 is installed. `npx eslint .` is the reliable command here and passes.
+
+---
+
+## Build and test commands
+
+```bash
+npx tsc --noEmit
+npx eslint .
+npx expo-doctor
+npx --yes tsx scripts/verify-engine.ts
+npx expo export --platform android
+npx expo prebuild --platform android --no-install
+npx expo run:android
+```
+
+For web, the dev server needs the Metro config in `metro.config.js` to bundle the SQLite WASM asset
+and to send `Cross-Origin-Embedder-Policy` / `Cross-Origin-Opener-Policy` headers for
+`SharedArrayBuffer`. A production web host must send those headers too.
+
+---
+
+## Next steps
+
+1. Review and correct every sign with Deaf ISL teachers and native signers.
+2. Replace or augment the procedural 2D avatar with a licensed, rigged 3D ISL avatar.
+3. Add a real ISL grammar layer instead of English-order phrase mapping.
+4. Add a verified ISL fingerspelling alphabet for names and unknown words.
+5. Evaluate on-device speech models (for example sherpa-onnx or whisper.cpp) and continuous
+   sign-to-text recognition.
+6. Add automated tests around the UI and a device test matrix for Android/iOS speech providers.

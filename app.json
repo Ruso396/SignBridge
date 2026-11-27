@@ -8,9 +8,11 @@
     "scheme": "signbridge",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.signbridge.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.signbridge.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,7 +34,21 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-asset",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow SignBridge to use the microphone for speech recognition.",
+          "speechRecognitionPermission": "Allow SignBridge to use speech recognition to convert your voice into Indian Sign Language signs.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts",
+            "com.google.android.as"
+          ]
+        }
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
