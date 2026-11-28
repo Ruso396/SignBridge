@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/components/app-icon';
@@ -28,6 +29,7 @@ type ControlButtonProps = {
   onPress: () => void;
   primary?: boolean;
   disabled?: boolean;
+  expanded?: boolean;
   accessibilityHint: string;
 };
 
@@ -37,6 +39,7 @@ function ControlButton({
   onPress,
   primary = false,
   disabled = false,
+  expanded,
   accessibilityHint,
 }: ControlButtonProps) {
   const theme = useTheme();
@@ -46,7 +49,7 @@ function ControlButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, expanded }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -83,13 +86,20 @@ export function AnimationControls({
   onStop,
 }: AnimationControlsProps) {
   const theme = useTheme();
+  const [moreExpanded, setMoreExpanded] = useState(false);
   const isPlaying = status === 'playing';
   const isPaused = status === 'paused';
   const isFinished = status === 'finished';
 
   const primaryLabel = isPlaying ? 'Pause' : isPaused ? 'Resume' : isFinished ? 'Replay' : 'Play';
   const primaryIcon: AppIconName = isPlaying ? 'pause' : isFinished ? 'replay' : 'play';
-  const onPrimary = isPlaying ? onPause : isPaused ? onResume : onReplay;
+  const onPrimary = isPlaying
+    ? onPause
+    : isPaused
+      ? onResume
+      : isFinished
+        ? onReplay
+        : onPlay;
 
   return (
     <View
@@ -106,57 +116,80 @@ export function AnimationControls({
               ? 'Pauses the sign sequence at the current frame.'
               : isPaused
                 ? 'Resumes the sign sequence from where it was paused.'
-                : 'Plays the sign sequence from the beginning.'
+                : isFinished
+                  ? 'Replays the sign sequence from the beginning.'
+                  : 'Plays the sign sequence from the beginning.'
           }
         />
         <ControlButton
-          label="Replay"
-          icon="replay"
-          onPress={onReplay}
-          disabled={!hasSequence}
-          accessibilityHint="Restarts the sign sequence from the first sign."
-        />
-        <ControlButton
-          label="Stop"
-          icon="stop"
-          onPress={onStop}
-          disabled={!hasSequence}
-          accessibilityHint="Stops the sign sequence and returns the avatar to rest."
+          label={moreExpanded ? 'Less' : 'More'}
+          icon={moreExpanded ? 'chevronDown' : 'chevronRight'}
+          onPress={() => setMoreExpanded((expanded) => !expanded)}
+          expanded={moreExpanded}
+          accessibilityHint={
+            moreExpanded
+              ? 'Hides replay, stop, and speed options.'
+              : 'Shows replay, stop, and speed options.'
+          }
         />
       </View>
 
-      <View style={styles.speedRow}>
-        <ThemedText type="small" themeColor="textSecondary">
-          Speed
-        </ThemedText>
-        <View style={styles.speedOptions}>
-          {PLAYBACK_SPEED_OPTIONS.map((option) => {
-            const selected = speed === option;
-            return (
-              <Pressable
-                key={option}
-                accessibilityRole="button"
-                accessibilityLabel={`Playback speed ${option} times`}
-                accessibilityState={{ selected }}
-                onPress={() => onSpeedChange(option)}
-                style={({ pressed }) => [
-                  styles.speedChip,
-                  {
-                    backgroundColor: selected ? theme.brand : theme.surfaceRaised,
-                    borderColor: selected ? theme.brand : theme.border,
-                    opacity: pressed ? 0.75 : 1,
-                  },
-                ]}>
-                <ThemedText
-                  type="small"
-                  style={{ color: selected ? theme.textInverse : theme.text, fontSize: 11 }}>
-                  {option}×
-                </ThemedText>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
+      {moreExpanded && (
+        <>
+          <View style={styles.buttonRow}>
+            <ControlButton
+              label="Replay"
+              icon="replay"
+              onPress={onReplay}
+              disabled={!hasSequence}
+              accessibilityHint="Restarts the sign sequence from the first sign."
+            />
+            <ControlButton
+              label="Stop"
+              icon="stop"
+              onPress={onStop}
+              disabled={!hasSequence}
+              accessibilityHint="Stops the sign sequence and returns the avatar to rest."
+            />
+          </View>
+
+          <View style={styles.speedRow}>
+            <ThemedText type="small" themeColor="textSecondary">
+              Speed
+            </ThemedText>
+            <View style={styles.speedOptions}>
+              {PLAYBACK_SPEED_OPTIONS.map((option) => {
+                const selected = speed === option;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Playback speed ${option} times`}
+                    accessibilityState={{ selected }}
+                    onPress={() => onSpeedChange(option)}
+                    style={({ pressed }) => [
+                      styles.speedChip,
+                      {
+                        backgroundColor: selected ? theme.brand : theme.surfaceRaised,
+                        borderColor: selected ? theme.brand : theme.border,
+                        opacity: pressed ? 0.75 : 1,
+                      },
+                    ]}>
+                    <ThemedText
+                      type="small"
+                      style={{
+                        color: selected ? theme.textInverse : theme.text,
+                        fontSize: 11,
+                      }}>
+                      {option}×
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </>
+      )}
     </View>
   );
 }

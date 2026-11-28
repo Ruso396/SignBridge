@@ -1,0 +1,96 @@
+Starting project at E:\Projects\SignBridge
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Metro is running in CI mode, reloads are disabled. Remove CI=true to enable watch mode.
+Starting Metro Bundler
+
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Waiting on http://localhost:8084
+
+Logs for your project will appear below.
+Web Bundled 15429ms node_modules\expo-router\entry.js (1385 modules)
+Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+Web Bundled 654ms node_modules\expo-sqlite\web\worker.ts (16 modules)
+Web Bundled 170ms node_modules\expo-router\entry.js (1 module)
+Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+Web Bundled 6ms node_modules\expo-sqlite\web\worker.ts (1 module)
+Web  ERROR  
+
+Code: ContactsScreen.tsx
+[0m [90m 144 |[39m           [33m<[39m[33m/[39m[33mView[39m[33m>[39m
+ [90m 145 |[39m         ) [33m:[39m (
+[31m[1m>[22m[39m[90m 146 |[39m           [33m<[39m[33mPressable[39m
+ [90m     |[39m           [31m[1m^[22m[39m
+ [90m 147 |[39m             accessibilityRole[33m=[39m[32m"button"[39m
+ [90m 148 |[39m             accessibilityLabel[33m=[39m{[32m`Add ${person.name} as a contact`[39m}
+ [90m 149 |[39m             onPress[33m=[39m{(event) [33m=>[39m {[0m
+Call Stack
+  renderPerson (src\screens\ContactsScreen.tsx:146:11)
+  FlatList.props.renderItem (src\screens\ContactsScreen.tsx:262:35)
+  ContactsScreen (src\screens\ContactsScreen.tsx:235:7)
+  ContactsRoute (src\app\(app)\contacts.tsx:4:10)
+  AppTabs (src\components\app-tabs.web.tsx:19:5)
+  AppLayout (src\app\(app)\_layout.tsx:4:10)
+  RootNavigator (src\app\_layout.tsx:28:5)
+  RootLayout (src\app\_layout.tsx:48:9)
+Web  ERROR  
+
+Code: ContactsScreen.tsx
+[0m [90m 113 |[39m
+ [90m 114 |[39m     [36mreturn[39m (
+[31m[1m>[22m[39m[90m 115 |[39m       [33m<[39m[33mPressable[39m
+ [90m     |[39m       [31m[1m^[22m[39m
+ [90m 116 |[39m         accessibilityRole[33m=[39m[32m"button"[39m
+ [90m 117 |[39m         accessibilityLabel[33m=[39m{[32m`Chat with ${person.name}`[39m}
+ [90m 118 |[39m         onPress[33m=[39m{() [33m=>[39m [36mvoid[39m openChat(person)}[0m
+Call Stack
+  renderPerson (src\screens\ContactsScreen.tsx:115:7)
+  FlatList.props.renderItem (src\screens\ContactsScreen.tsx:262:35)
+  ContactsScreen (src\screens\ContactsScreen.tsx:235:7)
+  ContactsRoute (src\app\(app)\contacts.tsx:4:10)
+  AppTabs (src\components\app-tabs.web.tsx:19:5)
+  AppLayout (src\app\(app)\_layout.tsx:4:10)
+  RootNavigator (src\app\_layout.tsx:28:5)
+  RootLayout (src\app\_layout.tsx:48:9)
+Web Bundled 140ms node_modules\expo-router\entry.js (1 module)
+Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+Web Bundled 11ms node_modules\expo-sqlite\web\worker.ts (1 module)
+Web  ERROR  
+
+Code: ContactsScreen.tsx
+[0m [90m 144 |[39m           [33m<[39m[33m/[39m[33mView[39m[33m>[39m
+ [90m 145 |[39m         ) [33m:[39m (
+[31m[1m>[22m[39m[90m 146 |[39m           [33m<[39m[33mPressable[39m
+ [90m     |[39m           [31m[1m^[22m[39m
+ [90m 147 |[39m             accessibilityRole[33m=[39m[32m"button"[39m
+ [90m 148 |[39m             accessibilityLabel[33m=[39m{[32m`Add ${person.name} as a contact`[39m}
+ [90m 149 |[39m             onPress[33m=[39m{(event) [33m=>[39m {[0m
+Call Stack
+  renderPerson (src\screens\ContactsScreen.tsx:146:11)
+  FlatList.props.renderItem (src\screens\ContactsScreen.tsx:262:35)
+  ContactsScreen (src\screens\ContactsScreen.tsx:235:7)
+  ContactsRoute (src\app\(app)\contacts.tsx:4:10)
+  AppTabs (src\components\app-tabs.web.tsx:19:5)
+  AppLayout (src\app\(app)\_layout.tsx:4:10)
+  RootNavigator (src\app\_layout.tsx:28:5)
+  RootLayout (src\app\_layout.tsx:48:9)
+Web  ERROR  
+
+Code: ContactsScreen.tsx
+[0m [90m 113 |[39m
+ [90m 114 |[39m     [36mreturn[39m (
+[31m[1m>[22m[39m[90m 115 |[39m       [33m<[39m[33mPressable[39m
+ [90m     |[39m       [31m[1m^[22m[39m
+ [90m 116 |[39m         accessibilityRole[33m=[39m[32m"button"[39m
+ [90m 117 |[39m         accessibilityLabel[33m=[39m{[32m`Chat with ${person.name}`[39m}
+ [90m 118 |[39m         onPress[33m=[39m{() [33m=>[39m [36mvoid[39m openChat(person)}[0m
+Call Stack
+  renderPerson (src\screens\ContactsScreen.tsx:115:7)
+  FlatList.props.renderItem (src\screens\ContactsScreen.tsx:262:35)
+  ContactsScreen (src\screens\ContactsScreen.tsx:235:7)
+  ContactsRoute (src\app\(app)\contacts.tsx:4:10)
+  AppTabs (src\components\app-tabs.web.tsx:19:5)
+  AppLayout (src\app\(app)\_layout.tsx:4:10)
+  RootNavigator (src\app\_layout.tsx:28:5)
+  RootLayout (src\app\_layout.tsx:48:9)
+Web  WARN  getSupportedLocales is not supported on web. Returning an empty array.

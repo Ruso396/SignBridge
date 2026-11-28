@@ -16,7 +16,12 @@ export type AppIconName =
   | 'chevronRight'
   | 'chevronDown'
   | 'settings'
-  | 'history';
+  | 'history'
+  | 'back'
+  | 'search'
+  | 'send'
+  | 'logout'
+  | 'plus';
 
 type AppIconProps = {
   name: AppIconName;
@@ -121,6 +126,37 @@ export function AppIcon({ name, size = 24, color, strokeWidth = 2 }: AppIconProp
           <Line x1="13" y1="4.5" x2="13" y2="19.5" {...common} />
           <Line x1="17" y1="8" x2="17" y2="16" {...common} />
           <Line x1="21" y1="10.5" x2="21" y2="13.5" {...common} />
+        </>
+      )}
+
+      {name === 'back' && <Path d="M15 5l-7 7 7 7" {...common} />}
+
+      {name === 'search' && (
+        <>
+          <Circle cx="11" cy="11" r="6.5" {...common} />
+          <Line x1="16" y1="16" x2="20.5" y2="20.5" {...common} />
+        </>
+      )}
+
+      {name === 'send' && (
+        <>
+          <Path d="M4.5 11.5L20 4l-7.5 15.5-2-6-6-2Z" {...common} />
+          <Line x1="10.5" y1="13.5" x2="20" y2="4" {...common} />
+        </>
+      )}
+
+      {name === 'logout' && (
+        <>
+          <Path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14" {...common} />
+          <Path d="M17 8.5l3.5 3.5L17 15.5" {...common} />
+          <Line x1="20" y1="12" x2="10" y2="12" {...common} />
+        </>
+      )}
+
+      {name === 'plus' && (
+        <>
+          <Line x1="12" y1="5" x2="12" y2="19" {...common} />
+          <Line x1="5" y1="12" x2="19" y2="12" {...common} />
         </>
       )}
 
